@@ -26,7 +26,7 @@ document.querySelectorAll("[data-updated]").forEach((el) => {
 document.querySelectorAll("[data-available]").forEach((el) => {
   el.textContent = `${programs.filter((p) => p.status === "available").length} of ${programs.length}`;
 });
-document.title = site.name.charAt(0) + site.name.slice(1).toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+document.title = site.name.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
 
 initHeader({ visits });
 initHero(document.querySelector(".hero-art"));
