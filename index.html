@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Facility</title>
+<meta name="claude:search" content="The Facility is a dark, retro-software style website that hosts strange interactive browser experiments, led by MORAL.EXE, a moral dilemma simulator. Visitors scroll a cinematic pixel-art homepage showing a lone research lab floating in a digital void, then browse four programs presented as executable software. An internet playground in the spirit of neal.fun, with a cybercore CRT terminal look.">
+<meta name="description" content="Interactive simulations, strange experiments and questionable decisions.">
+<meta name="theme-color" content="#090C10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+<a class="skip" href="#software">Skip to software</a>
+
+<!-- Header ================================================================ -->
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="wordmark" href="#top" aria-label="Home"><span data-site-name>THE FACILITY</span><span class="cursor" aria-hidden="true"></span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="#software">Explore</a>
+      <a href="#about">About</a>
+      <button class="sound-btn" type="button" data-sound-toggle aria-pressed="true">Sound <b>On</b></button>
+      <button class="status-btn" type="button" data-status-toggle aria-expanded="false" aria-controls="status-panel"><span class="dot" aria-hidden="true"></span>System nominal</button>
+    </nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu">[ MENU ]</button>
+  </div>
+</header>
+
+<div class="status-panel window" id="status-panel" hidden>
+  <div class="window-bar"><span class="title">STATUS.SYS</span><span class="ctl" aria-hidden="true"><i></i><i></i></span></div>
+  <div class="window-body">
+    <dl class="facts">
+      <dt>Version</dt><dd data-version>v0.1.0</dd>
+      <dt>Last update</dt><dd data-updated>13 Dec 2026</dd>
+      <dt>Programs</dt><dd><span data-available>1 of 4</span> available</dd>
+      <dt>Your visits</dt><dd data-visits>1</dd>
+      <dt>This session</dt><dd data-session>00:00</dd>
+    </dl>
+    <button class="switch" type="button" data-scanlines aria-pressed="true">Scanlines <b>On</b></button>
+    <p class="panel-note">Visits are counted in this browser only. Nothing is sent anywhere.</p>
+    <p class="panel-note">Press <kbd>`</kbd> for something else.</p>
+  </div>
+</div>
+
+<div class="mobile-menu" id="mobile-menu" hidden role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="mm-bar">
+    <span class="wordmark"><span data-site-name>THE FACILITY</span></span>
+    <button class="menu-btn" type="button" data-close>[ CLOSE ]</button>
+  </div>
+  <ul class="mm-list">
+    <li><a href="#software">Explore <span>/SOFTWARE</span></a></li>
+    <li><a href="#about">About <span>/ABOUT.TXT</span></a></li>
+    <li><a href="moral/index.html">MORAL.EXE <span>PROGRAM 01</span></a></li>
+  </ul>
+  <div class="mm-foot sys">
+    <button class="sound-btn" type="button" data-sound-toggle aria-pressed="true">Sound <b>On</b></button>
+    <button class="status-btn" type="button" data-status-toggle aria-expanded="false" aria-controls="status-panel"><span class="dot" aria-hidden="true"></span>System nominal</button>
+  </div>
+</div>
+
+<main id="top">
+
+<!-- Hero ================================================================== -->
+<section class="hero" aria-labelledby="hero-title">
+  <canvas class="hero-art" aria-hidden="true"></canvas>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="wrap hero-in">
+    <pre class="boot" aria-label="System start-up log"></pre>
+    <div class="hero-copy">
+      <h1 id="hero-title">A little experiment in being human.</h1>
+      <p class="hero-sub">Interactive simulations, strange experiments and questionable decisions.</p>
+      <div class="actions">
+        <button class="btn primary" type="button" data-run="moral"><span class="caret" aria-hidden="true">&gt;</span> Run MORAL.EXE</button>
+        <a class="btn" href="#software">View all software</a>
+      </div>
+    </div>
+    <a class="scroll-cue label" href="#software">
+      Scroll to continue
+      <svg width="14" height="14" viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h1v4H3zM1 3h1v1H1zM5 3h1v1H5zM2 4h1v1H2zM4 4h1v1H4zM3 5h1v1H3z"/></svg>
+    </a>
+  </div>
+</section>
+
+<!-- Available software ==================================================== -->
+<section class="software" id="software" aria-labelledby="software-title">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="label">Available software</p>
+      <h2 id="software-title">Four programs. One facility.</h2>
+      <p class="intro">Each program is a separate experiment. One is ready to run. The others are still being assembled somewhere in the building.</p>
+    </div>
+    <div class="programs" data-programs></div>
+  </div>
+</section>
+
+<!-- About ================================================================= -->
+<section class="about" id="about" aria-labelledby="about-title">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="label">About</p>
+      <h2 id="about-title">What is this place?</h2>
+    </div>
+    <div class="about-grid" data-reveal>
+      <div class="window">
+        <div class="window-bar"><span class="title">ABOUT.TXT</span><span class="ctl" aria-hidden="true"><i></i><i></i></span></div>
+        <div class="window-body">
+          <p><span data-site-name>THE FACILITY</span> is a small collection of interactive experiments that run in your browser. Some ask you to make decisions. Some ask you to make things. None of them have correct answers.</p>
+          <p>There are no accounts. Nothing here pretends to know more about you than it does.</p>
+          <p>When a program shows how other visitors chose, those numbers describe the people who came here, not humanity as a whole.</p>
+        </div>
+      </div>
+      <div class="window">
+        <div class="window-bar"><span class="title">SYSTEM.LOG</span><span class="ctl" aria-hidden="true"><i></i><i></i></span></div>
+        <div class="window-body">
+          <ul class="log" data-log></ul>
+          <p class="log-note">Every entry is a real change to this site.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- Footer ================================================================ -->
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot">
+      <div class="foot-id">
+        <span class="wordmark"><span data-site-name>THE FACILITY</span></span>
+        <span class="label"><span class="ver" data-version>v0.1.0</span> · build <span data-build>2026-12</span></span>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <button class="linkish" type="button" data-credits>Credits</button>
+        <a href="#about">About</a>
+        <a href="#software">Software</a>
+      </nav>
+      <button class="status-btn" type="button" data-status-toggle aria-expanded="false" aria-controls="status-panel"><span class="dot" aria-hidden="true"></span>System nominal</button>
+    </div>
+    <button class="lost" type="button" data-lost>/lost+found</button>
+  </div>
+</footer>
+
+<div class="notices" role="status" aria-live="polite"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

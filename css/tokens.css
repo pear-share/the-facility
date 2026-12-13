@@ -1,0 +1,64 @@
+/* ==========================================================================
+   THE FACILITY — design tokens
+   Every colour, font, size and timing used on the site lives here.
+   Change a value once and it updates everywhere.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Colour ---------------------------------------------------------------- */
+  --void: #090C10;          /* main background */
+  --facility: #10171B;      /* secondary background, header once scrolled */
+  --panel: #181F25;         /* cards, windows, dialogs */
+  --line: #2B363D;          /* borders and separators */
+  --signal: #91D5AD;        /* muted phosphor green: use sparingly */
+  --signal-hover: #AEE2C3;
+  --signal-deep: #1E3529;   /* green washes behind text */
+  --text: #E5E9E6;          /* primary text */
+  --text-dim: #8C9AA3;      /* secondary text */
+  --warn: #C66D72;          /* errors and warnings */
+
+  /* Type ------------------------------------------------------------------ */
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --fs-hero: clamp(2.75rem, 1.5rem + 5.4vw, 6rem);
+  --fs-h2: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+  --fs-h3: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  --fs-feature: clamp(1.9rem, 1.4rem + 2vw, 3rem);
+  --fs-body: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --fs-label: 0.8125rem;    /* 13px mono labels */
+  --fs-sys: 0.875rem;       /* 14px system messages */
+
+  /* Spacing (4px base) ---------------------------------------------------- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 128px;
+
+  /* Layout ---------------------------------------------------------------- */
+  --maxw: 1200px;
+  --gutter: 20px;
+  --section-gap: 80px;
+  --header-h: 64px;
+
+  /* Motion ---------------------------------------------------------------- */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-fast: 120ms;
+  --t-slow: 400ms;
+}
+
+@media (min-width: 640px) {
+  :root { --gutter: 32px; }
+}
+
+@media (min-width: 1024px) {
+  :root { --gutter: 48px; --section-gap: 128px; }
+}
