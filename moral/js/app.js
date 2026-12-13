@@ -11,6 +11,7 @@ import { animate, esc, store, reducedMotion } from "../../js/lib/util.js";
 import { sound } from "../../js/lib/sound.js";
 import { site } from "../../js/config.js";
 import { messages } from "../../js/messages.js";
+import { sendVote, allResults, MIN_VOTES } from "./api.js";
 
 const KEY = "moral.progress.v1";
 const app = document.getElementById("app");
@@ -140,7 +141,7 @@ function intro() {
       <p class="label sys-ok">&gt; ${esc(messages.loaded)}</p>
       <h1 tabindex="-1">MORAL.EXE</h1>
       <p class="lede">Six situations. Two choices each. Each one plays out to the point of no return, then pauses: you learn one more fact and get one chance to change your mind.</p>
-      <p class="dim">There are no correct answers, and nobody is scoring you. Your answers are kept in this browser only. Best with sound on.</p>
+      <p class="dim">There are no correct answers, and nobody is scoring you. Answers are anonymous, with no names, accounts or IP addresses, so you can see how other visitors chose. Best with sound on.</p>
       <div class="actions">
         ${started
           ? `<button class="btn primary" type="button" data-go="resume"><span class="caret" aria-hidden="true">&gt;</span> Resume at ${esc(next.id)}</button>
@@ -244,6 +245,7 @@ async function playCase(i) {
     </div>
     <div class="th-final">
       <p class="th-q" aria-live="polite"></p>
+      <div class="th-results" aria-live="polite"></div>
       <div class="th-end">
         <p class="label">&gt; ${esc(messages.noCorrect)}</p>
         <button class="btn primary" type="button" data-go="next">${i + 1 < cases.length ? "Next case" : "View summary"} <span class="caret" aria-hidden="true">&gt;</span></button>
@@ -299,6 +301,7 @@ async function playCase(i) {
   state.answers[c.id].final = final;
   save();
   renderProgress(i);
+  const vote = sendVote(c.id, first, final);
   scene.st.final = final;
   if (junction && final !== first) scene.st.leverAt = performance.now();
   status(messages.recorded);
@@ -316,10 +319,45 @@ async function playCase(i) {
   th.classList.add("dark");
   await wait(1500);
   if (!(await say(th.querySelector(".th-q"), c.question[final], r, { pace: 1.35 }))) return;
+  const totals = await Promise.race([vote, new Promise((res) => setTimeout(() => res(null), 3000))]);
+  if (r !== run) return;
+  if (totals) await showResults(th.querySelector(".th-results"), c, final, totals, r);
   await wait(500);
   if (r !== run) return;
   th.classList.add("ended");
   th.querySelector("[data-go=next]").focus({ preventScroll: true });
+}
+
+/* Other visitors ----------------------------------------------------------- */
+const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
+
+async function showResults(el, c, final, t, r) {
+  if (t.total < MIN_VOTES) {
+    el.innerHTML = `<p class="label">&gt; Results pending. Not enough humans yet.</p>
+      <p class="label dim">${t.total} ${t.total === 1 ? "visitor has" : "visitors have"} decided so far.</p>`;
+    el.classList.add("in");
+    return;
+  }
+  const same = final === 0 ? t.final0 : t.total - t.final0;
+  const target = pct(same, t.total);
+  el.innerHTML = `
+    <p class="label">Visitors to this site</p>
+    <p class="r-big"><span data-n>0</span>%</p>
+    <p class="r-line">also chose “${esc(c.choices[final].label)}”.</p>
+    <p class="label dim">${pct(t.changed, t.total)}% changed their mind after the new information · ${t.total} visitors</p>`;
+  el.classList.add("in");
+  const n = el.querySelector("[data-n]");
+  if (reducedMotion.matches) { n.textContent = target; return; }
+  const start = performance.now();
+  await new Promise((done) => {
+    const step = (now) => {
+      if (r !== run) return done();
+      const k = Math.min(1, (now - start) / 1200);
+      n.textContent = Math.round(target * (1 - (1 - k) ** 3));
+      if (k < 1) requestAnimationFrame(step); else done();
+    };
+    requestAnimationFrame(step);
+  });
 }
 
 /* Summary ----------------------------------------------------------------- */
@@ -342,6 +380,7 @@ function summary() {
       <div class="tile"><span class="big">${cases.length}</span><span class="label">Cases decided</span></div>
       <div class="tile"><span class="big">${changed}</span><span class="label">Times you changed your mind</span></div>
       <div class="tile"><span class="big">${cases.length - changed}</span><span class="label">Times you held your position</span></div>
+      <div class="tile" data-majority hidden><span class="big"></span><span class="label">Times you sided with most visitors</span></div>
     </div>
     <div class="sum-one">
       <h2 class="label">Case by case</h2>
@@ -352,6 +391,7 @@ function summary() {
             <span class="pick">${a.final !== a.first
               ? `${esc(c.choices[a.first].label)} <span class="arrow">→</span> <b>${esc(c.choices[a.final].label)}</b> <span class="label chg">Changed after new information</span>`
               : `<b>${esc(c.choices[a.final].label)}</b>`}</span>
+            <span class="label agree" data-agree="${esc(c.id)}"></span>
           </li>`).join("")}
       </ol>
     </div>
@@ -359,10 +399,32 @@ function summary() {
       <a class="btn primary" href="../index.html"><span class="caret" aria-hidden="true">&lt;</span> Return to the facility</a>
       <button class="btn" type="button" data-go="restart">Run again</button>
     </div>
-    <p class="dim small">Your answers are kept in this browser only. Results from other visitors will appear in a later version.</p>
+    <p class="dim small">Results describe visitors to this site, not humanity as a whole. Answers are anonymous: no names, accounts or IP addresses are stored.</p>
   </section>`;
   sound.notice();
   focusTop();
+  fillSummary(rows);
+}
+
+async function fillSummary(rows) {
+  const all = await allResults();
+  if (!all) return;
+  let counted = 0, majority = 0;
+  for (const { c, a } of rows) {
+    const t = all[c.id];
+    const el = app.querySelector(`[data-agree="${c.id}"]`);
+    if (!el || !t || t.total < MIN_VOTES) continue;
+    const same = a.final === 0 ? t.final0 : t.total - t.final0;
+    const p = pct(same, t.total);
+    el.textContent = `${p}% of ${t.total} visitors chose the same`;
+    counted += 1;
+    if (p > 50) majority += 1;
+  }
+  const tile = app.querySelector("[data-majority]");
+  if (tile && counted) {
+    tile.querySelector(".big").textContent = `${majority} of ${counted}`;
+    tile.hidden = false;
+  }
 }
 
 /* Events ------------------------------------------------------------------ */

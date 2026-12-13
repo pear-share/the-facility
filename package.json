@@ -1,0 +1,9 @@
+{
+  "name": "the-facility",
+  "private": true,
+  "type": "module",
+  "description": "THE FACILITY: interactive experiments. Home of MORAL.EXE.",
+  "dependencies": {
+    "@netlify/database": "latest"
+  }
+}

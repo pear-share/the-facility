@@ -1,0 +1,6 @@
+# Plain HTML site: no build step. Netlify installs package.json dependencies
+# for the functions in netlify/functions and applies database migrations
+# from netlify/database/migrations on every production deploy.
+[build]
+  publish = "."
+  functions = "netlify/functions"

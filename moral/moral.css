@@ -306,3 +306,12 @@
   .th-choice { width: 100%; }
   .th-hint { bottom: 12px; }
 }
+
+/* Other visitors' results */
+.th-results { display: grid; justify-items: center; gap: 6px; opacity: 0; transition: opacity 0.8s var(--ease); }
+.th-results:empty { display: none; }
+.th-results.in { opacity: 1; }
+.r-big { margin: 6px 0 0; font: 600 clamp(3rem, 2rem + 4vw, 5.5rem) / 1 var(--font-display); color: var(--signal); }
+.r-line { margin: 0 0 8px; font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.375rem); }
+.recap .agree { display: block; margin-top: 4px; color: var(--text-dim); }
+.recap .agree:empty { display: none; }
