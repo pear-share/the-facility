@@ -28,7 +28,10 @@ if (ctx) {
   master.connect(limiter).connect(ctx.destination);
 }
 let muted = store.get("signal.muted", "0") === "1";
-if (master) master.gain.value = muted ? 0 : 0.8;
+// Silent until the visitor deliberately switches sound on, even in browsers that allow autoplay
+let started = false;
+if (master) master.gain.value = 0;
+const level = () => (started && !muted ? 0.8 : 0);
 
 /* State ---------------------------------------------------------------------- */
 let patch = { nodes: [], wires: [] };
@@ -137,7 +140,7 @@ let tempWire = null; // path string while dragging a new wire
 
 function renderWires() {
   const live = liveSet();
-  const running = ctx?.state === "running" && !muted;
+  const running = ctx?.state === "running" && started && !muted;
   let html = "";
   for (const w of patch.wires) {
     const a = byId(w.from), b = byId(w.to);
@@ -580,7 +583,7 @@ const setLibToggle = () => document.querySelector(".lib-toggle").setAttribute("a
 function setMuted(m) {
   muted = m;
   store.set("signal.muted", m ? "1" : "0");
-  if (master) master.gain.setTargetAtTime(m ? 0 : 0.8, ctx.currentTime, 0.03);
+  if (master) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.03);
   const b = document.querySelector('[data-act="mute"]');
   b.setAttribute("aria-pressed", String(!m));
   b.querySelector("b").textContent = m ? "Off" : "On";
@@ -626,7 +629,7 @@ function onTool(e) {
   else if (act === "zoom-out") zoomAt(view.z / 1.2, r.width / 2, r.height / 2);
   else if (act === "fit") fit();
   else if (act === "share") share();
-  else if (act === "mute") { resumeAudio(); setMuted(!muted); }
+  else if (act === "mute") { if (!started) { startSound(); setMuted(false); } else setMuted(!muted); }
   else if (act === "library") { libEl.classList.toggle("open"); setLibToggle(); }
   else if (act === "clear") {
     openDialog({
@@ -649,15 +652,26 @@ document.addEventListener("keydown", (e) => {
 });
 
 /* Sound start ------------------------------------------------------------------------ */
+// Wakes the audio engine without making any sound
 function resumeAudio() {
   if (ctx && ctx.state !== "running") ctx.resume?.();
 }
+// Only the start button (or the Sound button) actually lets sound out
+function startSound() {
+  if (!ctx) return;
+  resumeAudio();
+  if (!started) {
+    started = true;
+    master.gain.setTargetAtTime(level(), ctx.currentTime, 0.08);
+    syncStart();
+  }
+}
 function syncStart() {
-  startBtn.hidden = !ctx || ctx.state === "running";
+  startBtn.hidden = !ctx || (started && ctx.state === "running");
   renderWires();
 }
 if (ctx) ctx.onstatechange = syncStart;
-startBtn.addEventListener("click", resumeAudio);
+startBtn.addEventListener("click", startSound);
 if (!ctx) statusEl.textContent = "This browser can't make sound with the Web Audio API.";
 
 /* Waveform viewers ----------------------------------------------------------------- */
