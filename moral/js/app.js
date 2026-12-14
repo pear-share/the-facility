@@ -12,6 +12,7 @@ import { sound } from "../../js/lib/sound.js";
 import { site } from "../../js/config.js";
 import { messages } from "../../js/messages.js";
 import { sendVote, allResults, MIN_VOTES } from "./api.js";
+import { notify } from "../../js/components/notice.js";
 
 const KEY = "moral.progress.v1";
 const app = document.getElementById("app");
@@ -248,7 +249,10 @@ async function playCase(i) {
       <div class="th-results" aria-live="polite"></div>
       <div class="th-end">
         <p class="label">&gt; ${esc(messages.noCorrect)}</p>
-        <button class="btn primary" type="button" data-go="next">${i + 1 < cases.length ? "Next case" : "View summary"} <span class="caret" aria-hidden="true">&gt;</span></button>
+        <div class="end-row">
+          <button class="btn" type="button" data-share>Share</button>
+          <button class="btn primary" type="button" data-go="next">${i + 1 < cases.length ? "Next case" : "View summary"} <span class="caret" aria-hidden="true">&gt;</span></button>
+        </div>
       </div>
     </div>
     <p class="th-hint label" aria-hidden="true">${touch ? "Tap" : "Click or press space"} to skip</p>
@@ -321,11 +325,40 @@ async function playCase(i) {
   if (!(await say(th.querySelector(".th-q"), c.question[final], r, { pace: 1.35 }))) return;
   const totals = await Promise.race([vote, new Promise((res) => setTimeout(() => res(null), 3000))]);
   if (r !== run) return;
+  shareText = caseShareText(c, final, totals);
   if (totals) await showResults(th.querySelector(".th-results"), c, final, totals, r);
   await wait(500);
   if (r !== run) return;
   th.classList.add("ended");
   th.querySelector("[data-go=next]").focus({ preventScroll: true });
+}
+
+/* Sharing --------------------------------------------------------------------- */
+let shareText = "";
+const gameUrl = () => new URL("./", location.href).href;
+
+function caseShareText(c, final, t) {
+  const picked = c.choices[final].label;
+  let line = `I chose “${picked}”.`;
+  if (t && t.total >= MIN_VOTES) {
+    const same = final === 0 ? t.final0 : t.total - t.final0;
+    line += ` ${pct(same, t.total)}% of ${t.total} visitors agreed.`;
+  }
+  return `MORAL.EXE · ${c.id} · ${c.title}\n${line}\nWhat would you do?`;
+}
+
+async function share(text) {
+  const url = gameUrl();
+  if (navigator.share) {
+    try { await navigator.share({ title: "MORAL.EXE", text, url }); return; }
+    catch (e) { if (e?.name === "AbortError") return; }
+  }
+  try {
+    await navigator.clipboard.writeText(`${text}\n${url}`);
+    notify("COPIED. PASTE IT WHEREVER HUMANS GATHER.");
+  } catch {
+    notify("SHARING ISN'T AVAILABLE HERE. COPY THE ADDRESS BAR INSTEAD.");
+  }
 }
 
 /* Other visitors ----------------------------------------------------------- */
@@ -396,13 +429,15 @@ function summary() {
       </ol>
     </div>
     <div class="actions">
-      <a class="btn primary" href="../index.html"><span class="caret" aria-hidden="true">&lt;</span> Return to the facility</a>
+      <button class="btn primary" type="button" data-share-summary>Share your results</button>
+      <a class="btn" href="../index.html"><span class="caret" aria-hidden="true">&lt;</span> Return to the facility</a>
       <button class="btn" type="button" data-go="restart">Run again</button>
     </div>
     <p class="dim small">Results describe visitors to this site, not humanity as a whole. Answers are anonymous: no names, accounts or IP addresses are stored.</p>
   </section>`;
   sound.notice();
   focusTop();
+  shareText = `MORAL.EXE \u00b7 6 impossible decisions.\nI changed my mind ${changed} ${changed === 1 ? "time" : "times"}.\nWhat would you do?`;
   fillSummary(rows);
 }
 
@@ -424,11 +459,13 @@ async function fillSummary(rows) {
   if (tile && counted) {
     tile.querySelector(".big").textContent = `${majority} of ${counted}`;
     tile.hidden = false;
+    shareText = shareText.replace("\nWhat would you do?", `\nI sided with most visitors ${majority} out of ${counted} times.\nWhat would you do?`);
   }
 }
 
 /* Events ------------------------------------------------------------------ */
 app.addEventListener("click", (e) => {
+  if (e.target.closest("[data-share], [data-share-summary]")) { sound.blip(); share(shareText); return; }
   const go = e.target.closest("[data-go]")?.dataset.go;
   if (go) {
     sound.blip();

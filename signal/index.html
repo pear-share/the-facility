@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-ambient="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIGNAL.EXE</title>
+<meta name="claude:search" content="SIGNAL.EXE is a beginner-friendly modular sound playground inside The Facility. Drag sound sources, effects and a speaker onto a dotted workspace, wire them together and hear the result live. Like a simplified Pure Data or a visual synthesiser, styled as dark retro lab equipment.">
+<meta name="description" content="Wire strange machines together and hear what happens.">
+<meta name="theme-color" content="#090C10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="signal.css">
+</head>
+<body class="sig-page">
+<header class="sig-header">
+  <div class="sh-left">
+    <a class="sh-back label" href="../index.html" aria-label="Back to the facility"><span aria-hidden="true">&lt;</span> <span class="sh-site" data-site-name>THE FACILITY</span></a>
+    <span class="sh-name">SIGNAL.EXE</span>
+  </div>
+  <div class="tools" role="toolbar" aria-label="Workspace tools">
+    <button class="tool lib-toggle" type="button" data-act="library" aria-expanded="false">+ Add</button>
+    <button class="tool" type="button" data-act="undo" title="Undo (Ctrl+Z)">Undo</button>
+    <button class="tool" type="button" data-act="redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button class="tool sq" type="button" data-act="zoom-out" aria-label="Zoom out">−</button>
+    <span class="zoom-val label" aria-live="polite">100%</span>
+    <button class="tool sq" type="button" data-act="zoom-in" aria-label="Zoom in">+</button>
+    <button class="tool" type="button" data-act="fit" title="Fit everything on screen">Fit</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button class="tool" type="button" data-act="share" title="Copy a link to this creation">Share</button>
+    <button class="tool" type="button" data-act="clear">Clear</button>
+    <button class="tool sound-btn" type="button" data-act="mute" aria-pressed="true">Sound <b>On</b></button>
+  </div>
+</header>
+
+<div class="sig-app">
+  <aside class="lib" aria-label="Objects">
+    <div class="lib-head">
+      <p class="label">Objects</p>
+      <button class="tool sq lib-close" type="button" data-act="library" aria-label="Close objects">×</button>
+    </div>
+    <div class="lib-list" data-lib></div>
+    <p class="lib-tip">Drag an object onto the workspace, or click it to add it.</p>
+  </aside>
+
+  <main class="ws" aria-label="Workspace">
+    <div class="world">
+      <svg class="wires" aria-hidden="true"></svg>
+      <div class="nodes"></div>
+    </div>
+    <p class="ws-status label" aria-live="polite"></p>
+    <div class="hint window" hidden>
+      <div class="window-bar"><span class="title">HOW IT WORKS</span><button class="tool sq" type="button" data-act="hint-close" aria-label="Close">×</button></div>
+      <ol class="window-body">
+        <li>Drag objects in from the <b>Objects</b> list.</li>
+        <li>Drag from an object's <b>out</b> dot to another's <b>in</b> dot to connect them.</li>
+        <li>Anything you want to hear has to end at a <b>Speaker</b>.</li>
+      </ol>
+    </div>
+    <button class="start-audio" type="button" hidden><span aria-hidden="true">▶</span> Click to switch the sound on</button>
+  </main>
+</div>
+
+<div class="notices" role="status" aria-live="polite"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

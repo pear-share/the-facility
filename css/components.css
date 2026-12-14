@@ -336,7 +336,7 @@
   .card.featured { grid-column: 1 / -1; }
 }
 @media (min-width: 1024px) {
-  .programs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .programs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 }
 
 /* Program card ------------------------------------------------------------ */
@@ -378,7 +378,7 @@
 }
 
 .card-body { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 20px 20px 22px; }
-.meta { display: flex; justify-content: space-between; gap: 12px; }
+.meta { display: flex; justify-content: space-between; gap: 12px; white-space: nowrap; }
 .ready { opacity: 0; transition: opacity var(--t-fast) var(--ease); }
 .card[data-status="available"] .ready { color: var(--signal); }
 .card[data-status="development"] .ready { color: var(--warn); }
@@ -432,6 +432,7 @@
 }
 @media (min-width: 900px) {
   .about-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; }
+  .about-grid.one { grid-template-columns: minmax(0, 760px); }
 }
 .about .window-body { padding: 24px; }
 .about .window-body p + p { margin-top: 16px; }

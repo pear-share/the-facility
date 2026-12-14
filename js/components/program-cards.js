@@ -14,7 +14,7 @@ function cardHTML(p) {
     <div class="card-body">
       <div class="meta label">
         <span>Program ${esc(p.number)} · <span class="ver">v${esc(p.version)}</span></span>
-        <span class="ready" aria-hidden="true">${available ? "&gt; Ready" : "&gt; Restricted"}</span>
+        <span class="ready" aria-hidden="true">${available ? "&gt; Ready" : "&gt; Locked"}</span>
       </div>
       <h3>${esc(p.name)}</h3>
       <p class="desc">${esc(p.description)}</p>

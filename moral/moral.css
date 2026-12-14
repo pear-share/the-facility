@@ -315,3 +315,5 @@
 .r-line { margin: 0 0 8px; font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.375rem); }
 .recap .agree { display: block; margin-top: 4px; color: var(--text-dim); }
 .recap .agree:empty { display: none; }
+
+.end-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }

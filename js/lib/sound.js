@@ -66,7 +66,8 @@ function tone(type, freq, dur, vol, slideTo = null, delay = 0) {
 }
 
 function startAmbient() {
-  if (ambient || !ctx) return;
+  // Pages that make their own sound (SIGNAL.EXE) switch the drone off
+  if (ambient || !ctx || document.documentElement.dataset.ambient === "off") return;
   ambient = true;
   ambGain = ctx.createGain();
   ambGain.gain.value = 0;

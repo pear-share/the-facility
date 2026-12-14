@@ -506,9 +506,69 @@ function cursor(p, x, y) {
   rows.forEach((w, i) => p.rect(x, y + i, w, 1, C.white));
 }
 
+
+/* ==========================================================================
+   05 SIGNAL.EXE — machines wired together, a wave on the scope (160 × 100)
+   ========================================================================== */
+
+function module(p, x, y, w, h, stripe) {
+  p.rect(x, y, w, h, C.panel);
+  p.rect(x, y, w, 2, stripe);
+  p.rect(x, y + h - 1, w, 1, C.line);
+  p.rect(x + w, y + 2, 1, h - 2, C.v0);
+}
+
+function cable(p, a, b, sag, t, on) {
+  const c = { x: (a.x + b.x) / 2, y: Math.max(a.y, b.y) + sag };
+  const pts = Array.from({ length: 28 }, (_, i) => quad(a, c, b, i / 27));
+  pts.forEach((q) => p.px(q.x, q.y, on ? C.sigLow : C.line));
+  if (on) {
+    const k = Math.floor(t / 60) % 28;
+    [k, (k + 14) % 28].forEach((i) => p.px(pts[i].x, pts[i].y, C.sig));
+  }
+}
+
+export function drawSignal(p, t, st) {
+  const { rect, px, dither } = p;
+  rect(0, 0, 160, 100, C.v1);
+  for (let x = 4; x < 160; x += 8) for (let y = 4; y < 100; y += 8) px(x, y, "#18222A");
+
+  const on = true;
+  const fast = st.hover ? 2.2 : 1;
+  // Wave source
+  module(p, 8, 26, 34, 28, C.sig);
+  p.disc(18, 40, 4, C.line); p.disc(18, 40, 2, C.steel); px(19, 37, C.sig);
+  p.disc(31, 40, 4, C.line); p.disc(31, 40, 2, C.steel); px(33, 39, C.sig);
+  rect(12, 48, 26, 2, C.line); rect(12, 48, 14, 2, C.sigMid);
+  // Effect
+  module(p, 58, 50, 34, 26, C.pale);
+  rect(63, 58, 24, 2, C.line); rect(63, 58, st.hover ? 20 : 10, 2, C.pale);
+  rect(63, 66, 24, 2, C.line); rect(63, 66, 16, 2, C.pale);
+  // Scope / speaker
+  module(p, 106, 18, 46, 40, C.lamp);
+  rect(110, 23, 38, 24, "#0B1013");
+  rect(110, 35, 38, 1, "#18222A");
+  let last = null;
+  for (let x = 0; x < 38; x++) {
+    const y = Math.round(35 + Math.sin((x / 38) * Math.PI * 2 * 1.5 * fast + t / 260) * (st.hover ? 9 : 7));
+    if (last != null) for (let k = Math.min(last, y); k <= Math.max(last, y); k++) px(110 + x, k, C.sig);
+    last = y;
+  }
+  dither(110, 23, 38, 24, "rgba(0,0,0,0.25)");
+  rect(110, 50, 6, 4, C.line); rect(118, 50, 6, 4, C.line); px(144, 52, Math.floor(t / 400) % 2 ? C.sig : C.sigLow);
+
+  // Ports and cables
+  const p1 = { x: 42, y: 36 }, p2 = { x: 58, y: 60 }, p3 = { x: 92, y: 60 }, p4 = { x: 106, y: 30 };
+  cable(p, p1, p2, 14, t * fast, on);
+  cable(p, p3, p4, 18, t * fast, on);
+  [p1, p3].forEach((q) => { p.disc(q.x, q.y, 2, C.sig); });
+  [p2, p4].forEach((q) => { p.disc(q.x, q.y, 2, C.lamp); });
+}
+
 export const arts = {
   moral: { w: 240, h: 150, draw: drawMoral },
   consequence: { w: 160, h: 100, draw: drawConsequence },
   unfinished: { w: 160, h: 100, draw: drawUnfinished },
-  world: { w: 160, h: 100, draw: drawWorld }
+  world: { w: 160, h: 100, draw: drawWorld },
+  signal: { w: 160, h: 100, draw: drawSignal }
 };

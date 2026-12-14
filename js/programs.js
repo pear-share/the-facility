@@ -20,6 +20,17 @@ export const programs = [
     tag: "CASE_0001 · THE JUNCTION"
   },
   {
+    id: "signal",
+    number: "05",
+    name: "SIGNAL.EXE",
+    version: "0.1",
+    description: "Wire strange machines together and hear what happens. No musical knowledge needed.",
+    status: "available",
+    href: "signal/index.html",
+    art: "signal",
+    alt: "Pixel art of three small machines connected by cables, with a green sound wave moving across a screen."
+  },
+  {
     id: "consequence",
     number: "02",
     name: "CONSEQUENCE.EXE",

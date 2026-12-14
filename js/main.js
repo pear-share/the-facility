@@ -1,5 +1,5 @@
 // Starts the homepage. Each part lives in its own module under js/components.
-import { site, log } from "./config.js";
+import { site } from "./config.js";
 import { programs } from "./programs.js";
 import { messages } from "./messages.js";
 import { countVisit, esc, reducedMotion } from "./lib/util.js";
@@ -81,10 +81,6 @@ renderPrograms(document.querySelector("[data-programs]"), programs, {
 document.querySelectorAll('[data-run]').forEach((b) =>
   b.addEventListener("click", () => runProgram(programs.find((p) => p.id === b.dataset.run)))
 );
-
-// About: the real changelog
-document.querySelector("[data-log]").innerHTML = log.map((e) => `
-  <li><time datetime="${esc(e.date)}">${esc(e.date)}</time><span class="v">v${esc(e.version)}</span><span>${esc(e.text)}</span></li>`).join("");
 
 // Footer
 document.querySelector("[data-credits]").addEventListener("click", () => {
